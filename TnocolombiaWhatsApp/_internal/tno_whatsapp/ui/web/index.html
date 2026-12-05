@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Envío de mensajes por WhatsApp</title>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700&display=swap" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <img src="assets/logo_tnocolombia.png" alt="Logo TNOCOLOMBIA" class="logo tno">
+  <h1>Envío de mensajes por WhatsApp</h1>
+  <img src="assets/logo_whatsapp.png" alt="Logo de WhatsApp" class="logo">
+</header>
+
+<div class="zona-isla">
+  <div id="isla" data-fase="listo" role="status" aria-live="polite">
+    <span class="punto" aria-hidden="true"></span>
+    <span id="isla_texto"></span><span id="isla_puntos" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+    <span id="isla_cuenta"></span>
+    <i id="isla_barra" aria-hidden="true"></i>
+  </div>
+</div>
+
+<main>
+  <div id="avisos" class="aviso" hidden></div>
+  <form id="formulario" novalidate>
+    <div class="cuadricula">
+      <fieldset id="bloqueable"><div class="fila-datos">
+        <section class="bloque">
+          <h2>Destinatario</h2>
+          <div class="cuerpo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" readonly tabindex="-1" placeholder="Viene de MAE_Sucursal">
+            <p class="error" id="err_nombre"></p>
+            <label for="telefono">Número de WhatsApp</label>
+            <input id="telefono" readonly tabindex="-1" placeholder="Viene de MAE_Sucursal">
+            <p class="error" id="err_telefono"></p>
+          </div>
+        </section>
+
+        <section class="bloque">
+          <h2>Mensaje</h2>
+          <div class="cuerpo">
+            <label for="plantilla">Plantilla</label>
+            <input id="plantilla" readonly tabindex="-1" placeholder="Se elige sola según MAE_Sucursal">
+            <p class="error" id="err_plantilla"></p>
+            <div id="b_documento">
+              <label for="documento">Documento que se envía</label>
+              <input id="documento" readonly tabindex="-1" placeholder="Se elige solo según MAE_Sucursal (Contrato o Recibo de pago)">
+              <p class="error" id="err_documento"></p>
+            </div>
+            <label for="negocio">Negocio</label>
+            <input id="negocio" readonly tabindex="-1" placeholder="Se configura en «Configurar base de datos»">
+            <p class="error" id="err_negocio"></p>
+            <div id="b_fecha" hidden>
+              <label for="fecha">Fecha</label>
+              <input id="fecha" readonly tabindex="-1">
+              <p class="error" id="err_fecha"></p>
+            </div>
+            <div id="b_archivo" hidden>
+              <label for="archivo"><span id="archivo_rotulo"></span> <b class="req">*</b></label>
+              <div class="fila-archivo">
+                <input id="archivo" readonly tabindex="-1" placeholder="Aquí aparece el último recibo de la carpeta">
+                <button type="button" id="elegir">Elegir archivo</button>
+                <button type="button" id="ver_pdf" hidden>Vista previa del PDF</button>
+              </div>
+              <p class="guia" id="archivo_guia"></p>
+              <p class="error" id="err_archivo"></p>
+            </div>
+          </div>
+        </section>
+      </div></fieldset>
+
+      <section class="bloque vista">
+        <h2>Vista previa</h2>
+        <div class="chat">
+          <div class="msg" id="previa">
+            <div class="adjunto" id="p_adjunto" hidden>
+              <span class="ico-pdf" id="p_ico">PDF</span>
+              <span class="adjunto-nombre" id="p_archivo"></span>
+            </div>
+            <p class="msg-texto" id="p_texto"></p>
+            <p class="msg-pie" id="p_pie" hidden></p>
+            <span class="msg-hora" id="p_hora"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="acciones-envio">
+      <p class="error" id="err_envio" role="alert"></p>
+      <div class="fila-principal">
+        <button type="submit" class="principal btn-enviar" id="revisar">Enviar mensaje</button>
+      </div>
+      <button type="button" id="detener" hidden>Detener envío</button>
+      <p class="error" id="error_general" role="alert"></p>
+      <p id="resumen"></p>
+      <ul id="registro"></ul>
+    </div>
+  </form>
+</main>
+
+<aside class="capsula-glass" aria-label="Herramientas rápidas">
+  <button type="button" class="capsula-btn" id="recargar" aria-label="Recargar datos">
+    <svg class="ico-svg ico-recargar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+      <polyline points="21 3 21 9 15 9"/>
+    </svg>
+    <span class="tooltip-glass" id="tip_recargar" role="tooltip">Recargar datos</span>
+  </button>
+  <span class="capsula-sep" aria-hidden="true"></span>
+  <button type="button" class="capsula-btn" id="cfg_bd_btn" aria-label="Configurar base de datos">
+    <svg class="ico-svg ico-engrane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    <span class="tooltip-glass" role="tooltip">Configurar base de datos</span>
+  </button>
+</aside>
+
+<dialog id="dlg_confirmar">
+  <form method="dialog">
+    <h2 id="conf_titulo"></h2>
+    <p id="conf_texto"></p>
+    <label class="interruptor" id="conf_caja"><input type="checkbox" id="conf_check"> <span>Confirmo que autorizaron recibir estos mensajes.</span></label>
+    <div class="acciones"><button value="no">Cancelar</button><button value="si" class="principal" id="conf_si">Continuar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg_pdf" class="ancho modal-pdf">
+  <div class="pdf-cabecera">
+    <div class="pdf-titulo-wrap">
+      <span class="ico-pdf pdf-badge" aria-hidden="true">PDF</span>
+      <h2 id="pdf_titulo">Vista previa del PDF</h2>
+    </div>
+    <div class="pdf-controles">
+      <button type="button" id="pdf_abrir" class="btn-glass-sec">Abrir con visor externo</button>
+      <button type="button" id="pdf_cerrar" class="principal">Cerrar</button>
+    </div>
+  </div>
+  <p class="error pdf-err" id="pdf_error"></p>
+  <iframe id="pdf_marco" title="Vista previa del PDF"></iframe>
+</dialog>
+
+<dialog id="dlg_bd">
+  <form id="form_bd" method="dialog" class="bd-form">
+    <div class="bd-cabecera">
+      <div class="bd-cabecera-txt">
+        <h2>Configurar conexión SQL Server y Webhook</h2>
+        <p class="guia">Conexión cifrada en este equipo · Credenciales de WhatsApp descargadas en memoria desde el Webhook.</p>
+      </div>
+      <button type="button" id="bd_cerrar_x" class="btn-cerrar-x" aria-label="Cerrar" title="Cerrar (Esc)">✕</button>
+    </div>
+
+    <div class="bd-cuerpo">
+      <div class="bd-grid">
+        <section class="bd-tarjeta">
+          <h3 class="bd-subtitulo">Conexión a SQL Server</h3>
+          <div class="modo-tabs" role="tablist" aria-label="Modo de conexión SQL Server">
+            <button type="button" class="tab-modo activo" id="tab_odbc" data-modo="odbc" role="tab" aria-selected="true">Modo ODBC (Recomendado)</button>
+            <button type="button" class="tab-modo" id="tab_manual" data-modo="manual" role="tab" aria-selected="false">Modo Manual (IP + Puerto)</button>
+          </div>
+
+          <div id="panel_odbc" class="panel-modo">
+            <label for="bd_driver">Driver ODBC detectado</label>
+            <select id="bd_driver">
+              <option value="auto">Automático (prioridad recomendada)</option>
+            </select>
+            <p class="guia guia-una-linea" id="bd_drivers_guia" title="Detecta ODBC Driver 18/17/13/11, Native Client 11.0 y driver integrado «SQL Server».">Detecta ODBC Driver 18/17/13/11, Native Client 11.0 y «SQL Server».</p>
+            <div class="fila-dos">
+              <div>
+                <label for="bd_server">Servidor / Instancia</label>
+                <input id="bd_server" autocomplete="off" placeholder="SOFÍA\SQLEXPRESS, localhost o 192.168.1.3">
+                <p class="error" id="err_bd_server"></p>
+              </div>
+              <div class="col-puerto">
+                <label for="bd_port">Puerto TCP</label>
+                <input id="bd_port" autocomplete="off" placeholder="1433" value="1433">
+                <p class="error" id="err_bd_port"></p>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel_manual" class="panel-modo" hidden>
+            <div class="fila-dos">
+              <div>
+                <label for="bd_host_manual">Host / IP</label>
+                <input id="bd_host_manual" autocomplete="off" placeholder="192.168.1.3 o 127.0.0.1">
+                <p class="error" id="err_bd_host_manual"></p>
+              </div>
+              <div class="col-puerto">
+                <label for="bd_port_manual">Puerto TCP</label>
+                <input id="bd_port_manual" autocomplete="off" placeholder="1433" value="1433">
+                <p class="error" id="err_bd_port_manual"></p>
+              </div>
+            </div>
+            <p class="guia">Admite <code>IP:1433</code> o <code>IP,1433</code> sin duplicar puerto. Conecta por ODBC (<code>IP,Puerto</code>) con respaldo <code>pymssql/FreeTDS 7.3</code>.</p>
+          </div>
+
+          <div class="fila-dos">
+            <div>
+              <label for="bd_user">Usuario SQL</label>
+              <input id="bd_user" autocomplete="off" placeholder="sa" value="sa">
+              <p class="error" id="err_bd_user"></p>
+            </div>
+            <div>
+              <label for="bd_password">Contraseña SQL</label>
+              <input id="bd_password" type="password" autocomplete="off" placeholder="Contraseña de SQL Server">
+              <p class="error" id="err_bd_password"></p>
+            </div>
+          </div>
+
+          <label for="bd_database">Base de datos</label>
+          <input id="bd_database" autocomplete="off" value="TNOCOLOMBIA">
+          <p class="guia">Verifica <code>dbo.Mae_sucursal</code> al conectar y la crea si no existe.</p>
+          <p class="error" id="err_bd_database"></p>
+        </section>
+
+        <section class="bd-tarjeta bd-tarjeta-der">
+          <h3 class="bd-subtitulo">Negocio y Webhook (Vercel)</h3>
+
+          <label for="bd_negocio">Nombre del negocio <b class="req">*</b></label>
+          <input id="bd_negocio" autocomplete="off" maxlength="200" placeholder="Ej. Compraventa TNOCOLOMBIA">
+          <p class="guia">Aparece en el mensaje: «…emitido por <i>el nombre del negocio</i>».</p>
+          <p class="error" id="err_bd_negocio"></p>
+
+          <label for="bd_backend">URL del Webhook (Vercel)</label>
+          <div class="fila-webhook">
+            <input id="bd_backend" autocomplete="off" value="https://backend-tnowpp.vercel.app" placeholder="https://backend-tnowpp.vercel.app">
+            <button type="button" id="btn_sync_webhook" class="btn-sync">Sincronizar Webhook</button>
+          </div>
+          <p class="guia" id="bd_webhook_estado" role="status"></p>
+          <p class="error" id="err_bd_backend"></p>
+
+          <label for="bd_client_key">Clave de cliente <span class="opcional">(opcional)</span></label>
+          <input id="bd_client_key" type="password" autocomplete="off" placeholder="Clave revocable asignada">
+          <p class="error" id="err_bd_client_key"></p>
+
+          <div class="bd-estado-box">
+            <ul id="bd_diagnostico" class="lista-diag" hidden></ul>
+            <p class="guia bd-log-ruta" id="bd_log_ruta"></p>
+          </div>
+        </section>
+      </div>
+
+      <p class="guia bd-progreso" id="bd_progreso" role="status" hidden></p>
+      <p class="error bd-err-general" id="err_bd_general" role="alert"></p>
+    </div>
+
+    <footer class="bd-pie">
+      <div class="bd-pie-izq">
+        <button type="button" id="btn_diagnostico">Diagnosticar conexión</button>
+        <button type="button" id="btn_reparar_sql" title="Requiere permiso de administrador (UAC) solo si no eres admin">Iniciar servicio SQL</button>
+        <button type="button" id="btn_reparar_tcp" title="Habilita TCP/IP 1433 en SQL Server y abre Firewall (pide UAC)">Activar TCP/IP 1433</button>
+      </div>
+      <div class="bd-pie-der">
+        <button type="button" id="bd_cancelar">Cancelar</button>
+        <button type="submit" class="principal" id="bd_guardar">Guardar y conectar</button>
+      </div>
+    </footer>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

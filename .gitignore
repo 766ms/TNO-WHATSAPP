@@ -1,0 +1,12 @@
+# Logs y archivos temporales que nunca deben subirse al repositorio
+diagnostico.log
+diagnostico.log.old
+*.log
+*.tmp
+*.bak
+
+# Configuración local o credenciales
+.env
+config.json
+db_config.bin
+datos_locales.db
